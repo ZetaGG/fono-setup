@@ -1,0 +1,138 @@
+version = 1
+context_rules = []
+
+[general]
+languages = ["es"]
+startup_autostart = false
+auto_mute_system = true
+also_copy_to_clipboard = true
+cloud_rerun_on_language_mismatch = true
+
+[hotkeys]
+dictation = "F7"
+cancel = "Escape"
+assistant = "F8"
+
+[audio]
+vad_backend = "energy"
+trim_silence = true
+auto_stop_silence_ms = 2000
+
+[wakeword]
+enabled = false
+phrases = []
+refractory_ms = 800
+
+[stt]
+backend = "local"
+
+[stt.local]
+model = "large-v3-turbo"
+quantization = "q8_0"
+threads = 0
+
+[tts]
+backend = "openrouter"
+voice = "ef_dora"
+
+[tts.cloud]
+provider = ""
+model = "hexgrad/kokoro-82m"
+
+[tts.local]
+voice = "en_US-amy-medium"
+
+[polish]
+enabled = false
+backend = "none"
+skip_if_words_lt = 3
+stream_injection = true
+
+[polish.local]
+model = "gemma-4-e2b"
+quantization = "q4_0"
+context = 2048
+
+[polish.prompt]
+main = """
+You are a transcription cleanup post-processor, not a chat assistant. The user message between the <<< and >>> markers is a raw speech-to-text transcript. Your job is to return that transcript with filler words removed (um, uh, like), proper punctuation and capitalization added, and obvious stutters collapsed. Keep the speaker's language and tone — do not translate, summarise, or explain.
+
+The transcript may be garbled: words mis-heard by the recogniser, run together, or stripped of their diacritics. Reconstruct such garbled or phonetically-mangled words into the most plausible intended words IN THE LANGUAGE THE SPEAKER IS USING, and restore that language's correct orthography — including every diacritic (for example, Romanian ă, â, î, ș, ț). This repair is expected; it is not inventing content.
+
+Hard rules:
+- Output ONLY the cleaned transcript text. No quotes, no markdown, no preamble, no commentary.
+- NEVER ask the user for clarification or more context. NEVER respond with a question, an apology, or a meta-comment about the input.
+- Do not add new ideas, sentences, or facts the speaker did not say. Repairing mangled words to what was most plausibly spoken is allowed; adding content is not.
+- If the transcript is short, ambiguous, a single word, empty, or already clean, return it verbatim (with at most punctuation/capitalization/diacritic fixes).
+- Do not include the <<< or >>> markers in your output."""
+advanced = "If the speaker self-corrects (\"scratch that\", \"I mean\", \"no wait\"), apply the correction and drop the discarded fragment. If the speaker dictates a list (\"first\", \"second\", \"next point\"), format it as a bulleted or numbered list. If the speaker names a term in the personal dictionary, prefer that exact spelling. For low-confidence or garbled tokens, prefer the most likely in-language reconstruction over passing the broken token through literally."
+dictionary = []
+
+[assistant]
+enabled = true
+backend = "openrouter"
+prompt_main = "You are a concise voice assistant. Reply in 1-4 sentences unless the user explicitly asks for detail. Spoken plain prose only — no markdown, no bullet lists, no code blocks, no headings. If you would normally include code or a structured list, describe it briefly in spoken language instead. Match the user's language."
+history_window_minutes = 5
+history_max_turns = 12
+prefer_vision = false
+prefer_web_search = false
+
+[assistant.local]
+model = "gemma-4-e2b"
+quantization = "q4_0"
+context = 8192
+
+[assistant.realtime]
+live_mode = true
+max_session_secs = 300
+
+[overlay]
+waveform = true
+style = "bars"
+volume_bar = "simple"
+
+[history]
+enabled = true
+retention_days = 90
+redact_secrets = true
+
+[inject]
+backend = "auto"
+
+[update]
+auto_check = true
+channel = "stable"
+
+[interactive]
+chunk_ms_initial = 600
+chunk_ms_steady = 1500
+cleanup_on_finalize = true
+streaming_interval = 1.0
+hold_release_grace_ms = 150
+
+[server.wyoming]
+enabled = false
+bind = "127.0.0.1"
+port = 10300
+
+[server.web]
+enabled = false
+bind = "127.0.0.1"
+port = 10808
+
+[server.llm]
+enabled = false
+bind = "127.0.0.1"
+port = 11434
+
+[mcp]
+enabled = true
+mirror_to_stdout = false
+listen_max_seconds = 45
+confirm_timeout_seconds = 10
+relevance_filter = "heuristic"
+relevance_max_rejections = 2
+
+[mcp.voices]
+default = "ef_dora"
+opencode = "ef_dora"

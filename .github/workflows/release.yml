@@ -1,0 +1,38 @@
+name: Release
+
+on:
+  push:
+    tags:
+      - 'v*'
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Generate checksums
+        run: |
+          mkdir -p release
+          cp install.sh release/
+          cp uninstall.sh release/
+          cp Makefile release/
+          cd release
+          sha256sum * > checksums-sha256.txt
+          cat checksums-sha256.txt
+
+      - name: Create GitHub Release
+        uses: softprops/action-gh-release@v2
+        with:
+          files: |
+            release/install.sh
+            release/uninstall.sh
+            release/Makefile
+            release/checksums-sha256.txt
+          generate_release_notes: true
+          draft: false
+          prerelease: false

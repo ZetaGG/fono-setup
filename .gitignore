@@ -1,0 +1,25 @@
+# Environment
+.env
+*.env.local
+
+# Fono data
+fono-data/
+*.sqlite
+*.sqlite-shm
+*.sqlite-wal
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Editor
+*.swp
+*.swo
+*~
+.vscode/
+.idea/
+
+# Secrets (never commit)
+secrets.toml
+config.toml.bak
+opencode.json.bak
